@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Agentic AI Guardian: Digital Arrest Simulator
 
-## Getting Started
+A Next.js Hackathon MVP demonstrating a real-time, proactive AI system that intercepts and intervenes in scam calls. 
 
-First, run the development server:
+## 🚀 Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Real-Time Threat Telemetry:** Live dashboard showing scam stage classification (Initiation, Manipulation, Compliance), detected keywords, and a real-time threat index gauge.
+- **Local LLM Backend:** Powered by a local Ollama instance running `llama3:latest` for intelligent, semantic threat analysis without cloud dependencies or latency (also includes a lightning-fast heuristics fallback).
+- **Proactive AI Interventions:** Based on the threat level, the AI can:
+  - Deploy warning banners
+  - Actively lock down integrated financial applications
+  - Mute suspicious calls
+- **Dual Mode Simulator:**
+  - **Manual Mode:** Type scammer dialogue in real-time to test the AI.
+  - **Auto Demo Mode:** Pre-recorded transcript plays out to guarantee a flawless live presentation.
+- **Cyberpunk Dark Theme:** Polished, responsive UI using Tailwind CSS, Framer Motion, and custom glassmorphism.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🛠️ Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Frontend:** Next.js 16 (App Router), React, Tailwind CSS
+- **Animations:** Framer Motion
+- **Icons:** Lucide React
+- **Backend/AI:** Next.js API Routes, Ollama (`llama3:latest`) local execution
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## ⚡ Getting Started
 
-## Learn More
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. **Ensure Ollama is running locally:**
+   Make sure the Ollama daemon is running on `http://127.0.0.1:11434` with the `llama3:latest` model, as the backend API routes directly to it for threat processing.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. **Open the app:**
+   Navigate to [http://localhost:3000](http://localhost:3000)
 
-## Deploy on Vercel
+## 🎯 How it Works 
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The backend API (`/api/analyze`) processes simulated microphone inputs. As it detects predatory behaviors (legal intimidation, financial extraction, isolation tactics) it incrementally builds a "Threat Index". When certain thresholds are reached, the "AI Guardian" executes pre-scripted agentic code hooks to protect the user directly at the OS level.
