@@ -340,6 +340,10 @@ export default function Simulator() {
     setLatestAnalysis(null);
     setIsAnalyzing(false);
 
+    // Clear async queue
+    queueRef.current = [];
+    isProcessingRef.current = false;
+
     // Reset backend counter
     await fetch("/api/analyze", {
       method: "POST",
@@ -362,14 +366,14 @@ export default function Simulator() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* ── Top Header Bar ─────────────────────────────────── */}
-      <header className="relative z-10 border-b border-slate-200 bg-[#050a14]/80 backdrop-blur-xl">
+      <header className="relative z-10 border-b border-slate-200 bg-white/80 backdrop-blur-xl">
         <div className="max-w-[1600px] mx-auto px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="relative">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
                 <ShieldCheck size={22} className="text-slate-900" />
               </div>
-              <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-[#050a14]" />
+              <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-white" />
             </div>
             <div>
               <h1 className="text-base font-bold tracking-tight">
@@ -419,7 +423,7 @@ export default function Simulator() {
             <div
               className={`status-pill flex items-center gap-1.5 ${
                 isRunning && !isPaused
-                  ? "bg-green-500/10 text-green-400 border border-green-500/20"
+                  ? "bg-green-500/10 text-green-600 border border-green-500/20"
                   : isComplete
                   ? "bg-red-500/10 text-red-400 border border-red-500/20"
                   : "bg-gray-500/10 text-slate-500 border border-slate-200"
@@ -473,7 +477,7 @@ export default function Simulator() {
                     {isPaused && (
                       <motion.button
                         onClick={resumeAutoSimulation}
-                        className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl bg-green-500/10 text-green-400 border border-green-500/20 hover:bg-green-500/20 transition-all"
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl bg-green-500/10 text-green-600 border border-green-500/20 hover:bg-green-500/20 transition-all"
                         whileTap={{ scale: 0.97 }}
                       >
                         <Play size={16} />
@@ -542,7 +546,7 @@ export default function Simulator() {
       </main>
 
       {/* ── Footer ─────────────────────────────────────────── */}
-      <footer className="border-t border-slate-200 bg-[#050a14]/60 backdrop-blur-md">
+      <footer className="border-t border-slate-200 bg-white/60 backdrop-blur-md">
         <div className="max-w-[1600px] mx-auto px-6 py-3 flex items-center justify-between">
           <p className="text-[10px] text-slate-400 font-mono">
             {mode === "manual"

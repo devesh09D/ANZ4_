@@ -208,8 +208,8 @@ export default function PhoneSimulator({
           </AnimatePresence>
 
           {/* Notch */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[120px] h-[28px] bg-white rounded-b-2xl z-30 flex items-center justify-center">
-            <div className="w-[60px] h-[4px] bg-gray-800 rounded-full" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[120px] h-[28px] bg-slate-800 rounded-b-2xl z-30 flex items-center justify-center">
+            <div className="w-[60px] h-[4px] bg-slate-600 rounded-full" />
           </div>
 
           {/* Status bar */}
@@ -409,7 +409,7 @@ export default function PhoneSimulator({
                     <p className="text-amber-600 text-[10px] font-semibold">
                       ⚠️ AI Guardian Warning
                     </p>
-                    <p className="text-amber-300/70 text-[9px] leading-relaxed mt-0.5">
+                    <p className="text-amber-700/70 text-[9px] leading-relaxed mt-0.5">
                       Potential scam patterns detected. This caller may be
                       impersonating law enforcement.
                     </p>
@@ -543,12 +543,12 @@ export default function PhoneSimulator({
                     onClick={handleSend}
                     disabled={!inputText.trim() || appsLocked}
                     className={`p-2.5 rounded-xl transition-all ${
-                      inputText.trim() && !isAnalyzing
-                        ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-900 shadow-lg shadow-cyan-500/20"
+                      inputText.trim()
+                        ? "bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/20"
                         : "bg-slate-100 text-slate-400 cursor-not-allowed"
                     }`}
                     whileTap={
-                      inputText.trim() && !isAnalyzing
+                      inputText.trim()
                         ? { scale: 0.9 }
                         : undefined
                     }

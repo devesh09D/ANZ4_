@@ -116,7 +116,7 @@ export default function ThreatGauge({ value }: ThreatGaugeProps) {
               key={tick}
               x={labelPos.x}
               y={labelPos.y}
-              fill="#4a5d80"
+              fill="#64748b"
               fontSize="10"
               textAnchor="middle"
               dominantBaseline="middle"
@@ -148,7 +148,7 @@ export default function ThreatGauge({ value }: ThreatGaugeProps) {
         <text
           x={cx}
           y={cy + 20}
-          fill="#4a5d80"
+          fill="#64748b"
           fontSize="11"
           textAnchor="middle"
           dominantBaseline="middle"
