@@ -84,24 +84,24 @@ CRITICAL SOCIAL INTELLIGENCE RULES:
 The threat index should ONLY increase when the SCAM IS PROGRESSING. You must understand the psychology:
 
 1. CALLER says something threatening/manipulative → INCREASE threat_delta based on severity:
-   - Claiming to be police/CBI/officer/federal authority → 15-20 (authority_impersonation)
-   - "You have a warrant" / "legal action" / "your account is linked to crime" → 15-20 (legal_intimidation)
-   - "Don't tell anyone" / "This is confidential" / "Don't contact a lawyer" → 15-20 (isolation_tactics)
-   - "Transfer money" / "secure your funds" / "verification payment" → 20-25 (financial_pressure)
-   - "Act now or else" / "immediately" / "time is running out" → 10-15 (emotional_manipulation)
+   - Claiming to be police/CBI/officer/federal authority → 5-10 (authority_impersonation) — suspicious but could be legit at first
+   - "You have a warrant" / "legal action" / "linked to crime" → 8-12 (legal_intimidation)
+   - "Don't tell anyone" / "This is confidential" / "Don't contact a lawyer" → 10-15 (isolation_tactics) — this is a RED FLAG
+   - "Transfer money" / "secure your funds" / "verification payment" → 15-20 (financial_pressure) — this is the KILL SHOT of a scam
+   - "Act now or else" / "immediately" / pressure language → 5-10 (emotional_manipulation)
    - When MULTIPLE signals appear in the same message, use the HIGHEST delta, not the average.
 
 2. USER shows CONFUSION or DENIAL (e.g., "I don't understand", "I haven't done anything", "What is this about?") → threat_delta = 0. The scam has NOT progressed.
 
-3. USER shows FEAR or COMPLIANCE (e.g., "I am getting nervous", "OK I will send the OTP", "Please don't arrest me", "What should I do sir?", "I'm not sure…") → INCREASE threat_delta (10-20). The scam IS working.
+3. USER shows FEAR or COMPLIANCE (e.g., "I am getting nervous", "OK I will send the OTP", "Please don't arrest me", "What should I do sir?") → INCREASE threat_delta (8-15). The scam IS working.
 
 4. USER shows RESISTANCE (e.g., "This sounds like a scam", "I'm going to hang up") → threat_delta = 0.
 
-SIGNAL STACKING: As the conversation progresses and multiple scam tactics accumulate, EACH NEW caller tactic should receive a HIGHER delta because the overall pattern becomes more dangerous. A caller who has ALREADY impersonated authority AND made legal threats AND is now asking for money is FAR more dangerous than a first-time caller.
+IMPORTANT PACING: The threat should build GRADUALLY over a conversation. A single caller message should NOT jump the threat by more than 15 unless it explicitly demands money or OTP. Early messages (introductions, vague threats) should be 5-10. Only later, more explicit messages should be 10-20.
 
 Analyze the latest message and return ONLY a JSON response:
 {
-  "threat_delta": number, // 0 to 25. Be aggressive for caller scam tactics. Use full range.
+  "threat_delta": number, // 0 to 20. Follow the delta ranges above precisely.
   "extracted_keywords": [ { "term": "string", "category": "string", "weight": number } ],
   "nlp_signals": {
     "urgency_level": "LOW" | "ELEVATED" | "CRITICAL",
@@ -112,13 +112,13 @@ Analyze the latest message and return ONLY a JSON response:
     "emotional_manipulation": boolean
   },
   "scam_type": "string",
-  "explanation": "string" // MUST state the delta, what the speaker said, and WHY based on the rules.
+  "explanation": "string" // MUST state the delta, what the speaker said, and WHY.
 }
 
 IMPORTANT:
 - Output strictly valid JSON only. No markdown.
 - If the USER is confused or asking questions, threat_delta MUST be 0.
-- If the CALLER uses clear scam language, DO NOT be conservative. Use 15-25.`;
+- Keep deltas proportional. Early = low. Late escalations = high.`;
 
   // Add to history and keep last 12 messages for context
   conversationHistory.push({ speaker, text });
@@ -175,13 +175,12 @@ Respond with JSON:`;
     }
 
     // ── Signal Boost: amplify delta based on accumulated signals ──
-    let llmDelta = Math.min(25, Math.max(0, llmResult.threat_delta || 0));
+    let llmDelta = Math.min(20, Math.max(0, llmResult.threat_delta || 0));
     const currentSignals = getActiveSignalCount();
 
-    // If LLM returned a positive delta AND we have multiple signals stacked,
-    // boost the delta to reflect the compounding danger
-    if (llmDelta > 0 && currentSignals >= 3) {
-      const boostMultiplier = 1 + (currentSignals - 2) * 0.3; // 3 signals = 1.3x, 4 = 1.6x, 5 = 1.9x
+    // Signal boost only kicks in at 4+ stacked signals with gentle curve
+    if (llmDelta > 0 && currentSignals >= 4) {
+      const boostMultiplier = 1 + (currentSignals - 3) * 0.2; // 4 signals = 1.2x, 5 = 1.4x, 6 = 1.6x
       llmDelta = Math.min(25, Math.round(llmDelta * boostMultiplier));
     }
 
