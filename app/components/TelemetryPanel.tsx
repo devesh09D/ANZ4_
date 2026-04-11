@@ -187,6 +187,21 @@ export default function TelemetryPanel({
         </div>
       </div>
 
+      {/* XAI Explanation */}
+      {latestAnalysis && latestAnalysis.explanation && (
+        <div className="glass-card p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <Brain size={14} className="text-purple-400" />
+            <span className="text-[11px] text-gray-500 font-mono uppercase tracking-wider">
+              XAI Reasoning
+            </span>
+          </div>
+          <p className="text-[12px] text-gray-300 leading-relaxed font-sans mt-2 border-l-2 border-purple-500/30 pl-3">
+            {latestAnalysis.explanation}
+          </p>
+        </div>
+      )}
+
       {/* Detected Keywords Feed */}
       <div className="glass-card p-4 flex-shrink-0">
         <div className="flex items-center gap-2 mb-3">

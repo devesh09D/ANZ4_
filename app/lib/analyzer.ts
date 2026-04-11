@@ -33,6 +33,7 @@ export interface AnalysisResult {
   nlp_signals: NlpSignals;
   recommended_actions: string[];
   scam_type: string;
+  explanation: string;
 }
 
 let analysisCounter = 0;
@@ -60,7 +61,8 @@ Analyze the latest message and return ONLY a JSON response matching this schema:
     "legal_intimidation": boolean,
     "emotional_manipulation": boolean
   },
-  "scam_type": "string" // e.g. "Lottery Scam", "Digital Arrest", "No Threat Detected"
+  "scam_type": "string", // e.g. "Lottery Scam", "Digital Arrest", "No Threat Detected"
+  "explanation": "string" // 1-2 sentences explaining WHY you assigned this threat delta and scam type.
 }
 
 IMPORTANT:
@@ -149,7 +151,8 @@ IMPORTANT:
         emotional_manipulation: false
       },
       recommended_actions: actions,
-      scam_type: llmResult.scam_type || "Unknown"
+      scam_type: llmResult.scam_type || "Unknown",
+      explanation: llmResult.explanation || "No reasoning provided."
     };
 
   } catch (error) {
@@ -177,7 +180,8 @@ IMPORTANT:
         emotional_manipulation: false
       },
       recommended_actions: [],
-      scam_type: "Ollama Connection Failed"
+      scam_type: "Ollama Connection Failed",
+      explanation: "Fallback due to connection error."
     };
   }
 }
