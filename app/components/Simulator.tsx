@@ -54,6 +54,9 @@ export default function Simulator() {
   const threatRef = useRef(0);
   const msgIdRef = useRef(0);
 
+  const queueRef = useRef<{text: string; speaker: "caller" | "user"}[]>([]);
+  const isProcessingRef = useRef(false);
+
   // ── Call backend API ───────────────────────────────────────
   const analyzeMessage = useCallback(
     async (text: string, speaker: "caller" | "user") => {
@@ -166,6 +169,16 @@ export default function Simulator() {
     []
   );
 
+  const processQueue = useCallback(async () => {
+    isProcessingRef.current = true;
+    while (queueRef.current.length > 0) {
+      const nextMsg = queueRef.current[0];
+      await analyzeMessage(nextMsg.text, nextMsg.speaker);
+      queueRef.current.shift();
+    }
+    isProcessingRef.current = false;
+  }, [analyzeMessage]);
+
   // ── Manual mode: handle user sending a message ─────────────
   const handleSendMessage = useCallback(
     async (text: string, speaker: "caller" | "user") => {
@@ -190,10 +203,12 @@ export default function Simulator() {
 
       setMessages((prev) => [...prev, newMsg]);
 
-      // Send to backend for analysis
-      await analyzeMessage(text.trim(), speaker);
+      queueRef.current.push({ text: text.trim(), speaker });
+      if (!isProcessingRef.current) {
+        processQueue();
+      }
     },
-    [analyzeMessage, appsLocked, isRunning]
+    [appsLocked, isRunning, processQueue]
   );
 
   // ── Auto mode: iterate through hardcoded transcript ────────

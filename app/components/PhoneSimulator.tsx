@@ -152,7 +152,7 @@ export default function PhoneSimulator({
   }, [isRunning, messages.length]);
 
   const handleSend = async () => {
-    if (!inputText.trim() || isAnalyzing || appsLocked) return;
+    if (!inputText.trim() || appsLocked) return;
     if (isListening && recognitionRef.current) {
       recognitionRef.current.stop();
       setIsListening(false);
@@ -526,11 +526,11 @@ export default function PhoneSimulator({
                     }
                     rows={2}
                     className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-[11px] text-gray-300 placeholder-gray-600 resize-none focus:outline-none focus:border-cyan-500/40 focus:ring-1 focus:ring-cyan-500/20 transition-all font-mono"
-                    disabled={isAnalyzing}
+                    disabled={appsLocked}
                   />
                   <motion.button
                     onClick={toggleListening}
-                    disabled={isAnalyzing}
+                    disabled={appsLocked}
                     className={`p-2.5 rounded-xl transition-all ${
                       isListening
                         ? "bg-red-500/20 text-red-500 animate-pulse border border-red-500/50"
@@ -541,7 +541,7 @@ export default function PhoneSimulator({
                   </motion.button>
                   <motion.button
                     onClick={handleSend}
-                    disabled={!inputText.trim() || isAnalyzing}
+                    disabled={!inputText.trim() || appsLocked}
                     className={`p-2.5 rounded-xl transition-all ${
                       inputText.trim() && !isAnalyzing
                         ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/20"
