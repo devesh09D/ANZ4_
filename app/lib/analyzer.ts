@@ -52,8 +52,8 @@ Your job is to analyze real-time phone call transcripts and detect if the user i
 
 Analyze the latest message and return ONLY a JSON response matching this schema:
 {
-  "threat_delta": number, // Amount to increase the threat index (0 to 25). Only increase if the caller is saying threatening/scam things. If the user is speaking, it's usually 0.
-  "extracted_keywords": [ { "term": "string", "category": "string", "weight": number } ], // e.g. "lottery", "OTP", "CBI", "transfer money"
+  "threat_delta": number, // Amount to increase the threat index (0 to 25). Increase if the caller uses threats/scams, OR if the USER shows signs of fear, nervousness, or compliance (e.g., "I am nervous", "I'll give the OTP"). User fear = scam success = HIGH Threat!
+  "extracted_keywords": [ { "term": "string", "category": "string", "weight": number } ], // e.g. "lottery", "OTP", "CBI", "transfer money", "nervous"
   "nlp_signals": {
     "urgency_level": "LOW" | "ELEVATED" | "CRITICAL",
     "authority_impersonation": boolean,
@@ -109,9 +109,7 @@ IMPORTANT:
     const llmResult = JSON.parse(data.message.content);
 
     // Calculate new cumulative
-    const delta = Math.min(25, Math.max(0, llmResult.threat_delta || 0));
-    // Neutralize delta if it's the user talking
-    const finalDelta = speaker === "user" ? 0 : delta;
+    const finalDelta = Math.min(25, Math.max(0, llmResult.threat_delta || 0));
     const cumulativeThreat = Math.min(100, previousThreat + finalDelta);
 
     // Determine stage
