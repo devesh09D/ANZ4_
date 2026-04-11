@@ -53,6 +53,47 @@ export default function PhoneSimulator({
   const [inputText, setInputText] = useState("");
   const [activeSpeaker, setActiveSpeaker] = useState<"caller" | "user">("caller");
   const [callTimer, setCallTimer] = useState(0);
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        
+        recognition.onresult = (event: any) => {
+          let currentTranscript = "";
+          for (let i = 0; i < event.results.length; i++) {
+             currentTranscript += event.results[i][0].transcript;
+          }
+          setInputText(currentTranscript);
+        };
+        
+        recognition.onerror = () => setIsListening(false);
+        recognition.onend = () => setIsListening(false);
+        
+        recognitionRef.current = recognition;
+      }
+    }
+  }, []);
+
+  const toggleListening = () => {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+    } else {
+      setInputText("");
+      try {
+        recognitionRef.current?.start();
+        setIsListening(true);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  };
 
   useEffect(() => {
     transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -84,6 +125,10 @@ export default function PhoneSimulator({
 
   const handleSend = async () => {
     if (!inputText.trim() || isAnalyzing || appsLocked) return;
+    if (isListening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    }
     const text = inputText;
     setInputText("");
     await onSendMessage(text, activeSpeaker);
@@ -455,6 +500,17 @@ export default function PhoneSimulator({
                     className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-[11px] text-gray-300 placeholder-gray-600 resize-none focus:outline-none focus:border-cyan-500/40 focus:ring-1 focus:ring-cyan-500/20 transition-all font-mono"
                     disabled={isAnalyzing}
                   />
+                  <motion.button
+                    onClick={toggleListening}
+                    disabled={isAnalyzing}
+                    className={`p-2.5 rounded-xl transition-all ${
+                      isListening
+                        ? "bg-red-500/20 text-red-500 animate-pulse border border-red-500/50"
+                        : "bg-white/5 text-gray-400 hover:bg-white/10"
+                    }`}
+                  >
+                    {isListening ? <MicOff size={16} /> : <Mic size={16} />}
+                  </motion.button>
                   <motion.button
                     onClick={handleSend}
                     disabled={!inputText.trim() || isAnalyzing}
