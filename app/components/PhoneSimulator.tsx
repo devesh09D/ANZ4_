@@ -193,19 +193,6 @@ export default function PhoneSimulator({
               : "bg-gradient-to-b from-slate-100 to-slate-200"
           }`}
         >
-          {/* Flashing red overlay when locked */}
-          <AnimatePresence>
-            {appsLocked && (
-              <motion.div
-                className="absolute inset-0 z-50 rounded-[33px]"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-              >
-                <div className="animate-flash-red absolute inset-0 rounded-[33px]" />
-              </motion.div>
-            )}
-          </AnimatePresence>
 
           {/* Notch */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[120px] h-[28px] bg-slate-800 rounded-b-2xl z-30 flex items-center justify-center">
@@ -223,56 +210,53 @@ export default function PhoneSimulator({
             </div>
           </div>
 
-          {/* ── LOCK SCREEN OVERLAY ──────────────────────── */}
+          {/* ── SCAM ADVISORY OVERLAY ─────────────────────── */}
           <AnimatePresence>
             {appsLocked && (
               <motion.div
-                className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-white/90 rounded-[33px] backdrop-blur-md"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.4 }}
+                className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-white/95 rounded-[33px] backdrop-blur-md"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 20 }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
               >
                 <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 200,
-                    damping: 15,
-                    delay: 0.2,
-                  }}
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.15 }}
                 >
-                  <div className="w-24 h-24 rounded-full bg-red-500/20 flex items-center justify-center mb-6 animate-threat-pulse">
-                    <Lock size={48} className="text-red-500" />
+                  <div className="w-20 h-20 rounded-full bg-amber-50 border-2 border-amber-200 flex items-center justify-center mb-5">
+                    <ShieldAlert size={40} className="text-amber-500" />
                   </div>
                 </motion.div>
 
                 <motion.div
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 }}
-                  className="text-center px-6"
+                  transition={{ delay: 0.35 }}
+                  className="text-center px-8"
                 >
-                  <div className="flex items-center gap-2 justify-center mb-3">
-                    <ShieldAlert size={20} className="text-red-500" />
-                    <h3 className="text-red-500 font-bold text-lg tracking-wider">
-                      SEVERE THREAT DETECTED
-                    </h3>
+                  <h3 className="text-slate-800 font-bold text-base mb-2">
+                    Scam Alert
+                  </h3>
+                  <p className="text-slate-500 text-xs leading-relaxed mb-4">
+                    AI Guardian has identified this call as a likely scam.
+                    No legitimate authority will ask for OTPs, money transfers, or personal details over the phone.
+                  </p>
+                  <div className="space-y-1.5 text-left bg-amber-50 border border-amber-200 rounded-xl p-3">
+                    <p className="text-amber-700 text-[11px] font-semibold flex items-center gap-1.5">
+                      <span>📞</span> Call silenced for your safety
+                    </p>
+                    <p className="text-amber-700 text-[11px] font-semibold flex items-center gap-1.5">
+                      <span>🛡️</span> Financial apps temporarily paused
+                    </p>
+                    <p className="text-amber-700 text-[11px] font-semibold flex items-center gap-1.5">
+                      <span>👨‍👩‍👧</span> Emergency contacts notified
+                    </p>
                   </div>
-                  <div className="space-y-2 text-sm">
-                    <p className="text-red-400 font-semibold">
-                      🔇 CALL MUTED
-                    </p>
-                    <p className="text-red-400 font-semibold">
-                      🔒 FINANCIAL APPS LOCKED
-                    </p>
-                    <p className="text-slate-500 text-xs mt-4 leading-relaxed">
-                      AI Guardian has detected a Digital Arrest scam with 90%+
-                      confidence. All outgoing transactions have been temporarily
-                      suspended for your safety.
-                    </p>
-                  </div>
+                  <p className="text-slate-400 text-[10px] mt-3">
+                    Please hang up and verify by calling the official number directly.
+                  </p>
                 </motion.div>
               </motion.div>
             )}

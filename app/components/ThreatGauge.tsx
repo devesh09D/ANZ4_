@@ -39,8 +39,8 @@ export default function ThreatGauge({ value }: ThreatGaugeProps) {
   ) => {
     const angleRad = ((angleDeg - 90) * Math.PI) / 180;
     return {
-      x: cxP + radius * Math.cos(angleRad),
-      y: cyP + radius * Math.sin(angleRad),
+      x: Math.round((cxP + radius * Math.cos(angleRad)) * 10000) / 10000,
+      y: Math.round((cyP + radius * Math.sin(angleRad)) * 10000) / 10000,
     };
   };
 

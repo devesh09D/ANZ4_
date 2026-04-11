@@ -142,11 +142,11 @@ export default function Simulator() {
           if (action === "SPEAK_TTS_WARNING") {
             if (typeof window !== "undefined" && "speechSynthesis" in window) {
               const utterance = new SpeechSynthesisUtterance(
-                "Severe threat detected. Call muted. Financial apps locked."
+                "AI Guardian here. This call appears to be a scam. Please do not share any personal information. Consider hanging up."
               );
-              utterance.rate = 0.85;
-              utterance.pitch = 0.7;
-              utterance.volume = 0.8;
+              utterance.rate = 0.9;
+              utterance.pitch = 1.0;
+              utterance.volume = 0.7;
               window.speechSynthesis.speak(utterance);
             }
           }
