@@ -53,6 +53,7 @@ export default function PhoneSimulator({
   const [inputText, setInputText] = useState("");
   const [activeSpeaker, setActiveSpeaker] = useState<"caller" | "user">("caller");
   const [callTimer, setCallTimer] = useState(0);
+  const [advisoryDismissed, setAdvisoryDismissed] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<any>(null);
 
@@ -152,7 +153,7 @@ export default function PhoneSimulator({
   }, [isRunning, messages.length]);
 
   const handleSend = async () => {
-    if (!inputText.trim() || appsLocked) return;
+    if (!inputText.trim()) return;
     if (isListening && recognitionRef.current) {
       recognitionRef.current.stop();
       setIsListening(false);
@@ -210,9 +211,9 @@ export default function PhoneSimulator({
             </div>
           </div>
 
-          {/* ── SCAM ADVISORY OVERLAY ─────────────────────── */}
+          {/* ── SCAM ADVISORY OVERLAY (dismissible) ──────── */}
           <AnimatePresence>
-            {appsLocked && (
+            {appsLocked && !advisoryDismissed && (
               <motion.div
                 className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-white/95 rounded-[33px] backdrop-blur-md"
                 initial={{ opacity: 0, y: 20 }}
@@ -254,7 +255,14 @@ export default function PhoneSimulator({
                       <span>👨‍👩‍👧</span> Emergency contacts notified
                     </p>
                   </div>
-                  <p className="text-slate-400 text-[10px] mt-3">
+                  <motion.button
+                    onClick={() => setAdvisoryDismissed(true)}
+                    className="mt-4 px-5 py-2 text-[11px] font-semibold rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition-all"
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    I understand, continue
+                  </motion.button>
+                  <p className="text-slate-400 text-[10px] mt-2">
                     Please hang up and verify by calling the official number directly.
                   </p>
                 </motion.div>
@@ -402,6 +410,23 @@ export default function PhoneSimulator({
               )}
             </AnimatePresence>
 
+            {/* ── Persistent Warning Strip ───────────────── */}
+            <AnimatePresence>
+              {appsLocked && advisoryDismissed && (
+                <motion.div
+                  className="mx-3 mb-1.5 px-3 py-2 rounded-xl bg-red-50 border border-red-200 flex items-center gap-2"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                >
+                  <ShieldAlert size={14} className="text-red-500 flex-shrink-0" />
+                  <p className="text-red-600 text-[10px] font-semibold">
+                    ⚠️ Active Scam Detected — Proceed with extreme caution
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             {/* ── Live Transcript ─────────────────────────── */}
             <div className="flex-1 mx-3 mb-2 rounded-xl bg-white/80 border border-slate-200 overflow-hidden flex flex-col min-h-[140px]">
               <div className="flex items-center gap-1.5 px-3 py-1.5 border-b border-slate-200 bg-slate-50">
@@ -469,8 +494,8 @@ export default function PhoneSimulator({
               </div>
             </div>
 
-            {/* ── Manual Input Area (only in manual mode) ─── */}
-            {mode === "manual" && !appsLocked && (
+            {/* ── Manual Input Area (always visible in manual mode) ─── */}
+            {mode === "manual" && (
               <div className="mx-3 mb-2 flex flex-col gap-1.5">
                 {/* Speaker toggle */}
                 <div className="flex items-center gap-1">
@@ -510,11 +535,11 @@ export default function PhoneSimulator({
                     }
                     rows={2}
                     className="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-[11px] text-slate-700 placeholder-gray-600 resize-none focus:outline-none focus:border-blue-300 focus:ring-1 focus:ring-cyan-500/20 transition-all font-mono"
-                    disabled={appsLocked}
+                    disabled={false}
                   />
                   <motion.button
                     onClick={toggleListening}
-                    disabled={appsLocked}
+                    disabled={false}
                     className={`p-2.5 rounded-xl transition-all ${
                       isListening
                         ? "bg-red-500/20 text-red-500 animate-pulse border border-red-500/50"
@@ -525,7 +550,7 @@ export default function PhoneSimulator({
                   </motion.button>
                   <motion.button
                     onClick={handleSend}
-                    disabled={!inputText.trim() || appsLocked}
+                    disabled={!inputText.trim()}
                     className={`p-2.5 rounded-xl transition-all ${
                       inputText.trim()
                         ? "bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/20"

@@ -182,7 +182,7 @@ export default function Simulator() {
   // ── Manual mode: handle user sending a message ─────────────
   const handleSendMessage = useCallback(
     async (text: string, speaker: "caller" | "user") => {
-      if (!text.trim() || appsLocked) return;
+      if (!text.trim()) return;
 
       if (!isRunning) setIsRunning(true);
 
