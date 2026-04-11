@@ -52,6 +52,7 @@ export default function PhoneSimulator({
   const [currentTime, setCurrentTime] = useState("--:--");
   const [inputText, setInputText] = useState("");
   const [activeSpeaker, setActiveSpeaker] = useState<"caller" | "user">("caller");
+  const [callTimer, setCallTimer] = useState(0);
 
   useEffect(() => {
     transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -71,6 +72,16 @@ export default function PhoneSimulator({
     return () => clearInterval(id);
   }, []);
 
+  useEffect(() => {
+    let interval: ReturnType<typeof setInterval>;
+    if (isRunning) {
+      interval = setInterval(() => setCallTimer((p) => p + 1), 1000);
+    } else if (messages.length === 0) {
+      setCallTimer(0);
+    }
+    return () => clearInterval(interval);
+  }, [isRunning, messages.length]);
+
   const handleSend = async () => {
     if (!inputText.trim() || isAnalyzing || appsLocked) return;
     const text = inputText;
@@ -86,10 +97,10 @@ export default function PhoneSimulator({
     }
   };
 
-  const callDuration =
-    messages.length > 0
-      ? messages[messages.length - 1].timestamp
-      : "00:00";
+  const formatDuration = (secs: number) => {
+    const format = (n: number) => n.toString().padStart(2, "0");
+    return `${format(Math.floor(secs / 60))}:${format(secs % 60)}`;
+  };
 
   const hasStarted = messages.length > 0;
 
@@ -217,7 +228,7 @@ export default function PhoneSimulator({
                       }`}
                     />
                     <span className="text-gray-400 text-[11px] font-mono">
-                      {callMuted ? "MUTED" : callDuration}
+                      {callMuted ? "MUTED" : formatDuration(callTimer)}
                     </span>
                   </div>
                 </div>

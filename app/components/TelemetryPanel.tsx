@@ -188,17 +188,30 @@ export default function TelemetryPanel({
       </div>
 
       {/* XAI Explanation */}
-      {latestAnalysis && latestAnalysis.explanation && (
+      {(latestAnalysis?.explanation || isAnalyzing) && (
         <div className="glass-card p-4">
           <div className="flex items-center gap-2 mb-2">
-            <Brain size={14} className="text-purple-400" />
+            <Brain size={14} className={isAnalyzing ? "text-cyan-400 animate-pulse" : "text-purple-400"} />
             <span className="text-[11px] text-gray-500 font-mono uppercase tracking-wider">
-              XAI Reasoning
+              {isAnalyzing && !latestAnalysis?.explanation ? "AI is reasoning..." : "XAI Reasoning"}
             </span>
+            {isAnalyzing && latestAnalysis?.explanation && (
+              <span className="ml-auto text-[9px] text-cyan-400 animate-pulse font-mono tracking-wider">
+                UPDATING...
+              </span>
+            )}
           </div>
-          <p className="text-[12px] text-gray-300 leading-relaxed font-sans mt-2 border-l-2 border-purple-500/30 pl-3">
-            {latestAnalysis.explanation}
-          </p>
+          {isAnalyzing && !latestAnalysis?.explanation ? (
+             <div className="flex flex-col gap-2 mt-3 animate-pulse">
+                <div className="h-2 w-full bg-cyan-500/20 rounded" />
+                <div className="h-2 w-3/4 bg-cyan-500/20 rounded" />
+                <div className="h-2 w-1/2 bg-cyan-500/20 rounded" />
+             </div>
+          ) : (
+            <p className={`text-[12px] text-gray-300 leading-relaxed font-sans mt-2 border-l-2 pl-3 transition-colors ${isAnalyzing ? 'border-cyan-500/30' : 'border-purple-500/30'}`}>
+              {latestAnalysis?.explanation}
+            </p>
+          )}
         </div>
       )}
 
