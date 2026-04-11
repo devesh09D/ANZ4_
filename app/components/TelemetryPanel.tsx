@@ -29,21 +29,21 @@ interface TelemetryPanelProps {
 
 const stageConfig = {
   IDLE: {
-    color: "text-gray-500",
+    color: "text-slate-500",
     bg: "bg-gray-500/10",
     border: "border-gray-500/20",
     icon: ShieldCheck,
     label: "SYSTEM IDLE",
   },
   INITIATION: {
-    color: "text-cyan-400",
-    bg: "bg-cyan-500/10",
-    border: "border-cyan-500/20",
+    color: "text-blue-600",
+    bg: "bg-blue-500/10",
+    border: "border-blue-500/20",
     icon: Eye,
     label: "INITIATION",
   },
   MANIPULATION: {
-    color: "text-amber-400",
+    color: "text-amber-600",
     bg: "bg-amber-500/10",
     border: "border-amber-500/20",
     icon: AlertTriangle,
@@ -77,28 +77,28 @@ export default function TelemetryPanel({
     <div className="flex flex-col gap-4 h-full">
       {/* Header */}
       <div className="flex items-center gap-3 mb-1">
-        <div className="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
-          <Brain size={20} className="text-cyan-400" />
+        <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/20">
+          <Brain size={20} className="text-blue-600" />
         </div>
         <div>
-          <h2 className="text-lg font-bold gradient-text-cyan">
+          <h2 className="text-lg font-bold gradient-text-light">
             AI Guardian Telemetry
           </h2>
-          <p className="text-[11px] text-gray-500 font-mono">
+          <p className="text-[11px] text-slate-500 font-mono">
             Real-time threat analysis engine
           </p>
         </div>
         <div className="ml-auto flex items-center gap-3">
           {/* Backend status indicator */}
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/[0.03] border border-white/5">
-            <Server size={10} className="text-purple-400" />
-            <span className="text-[9px] text-gray-500 font-mono">
+          <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-slate-50 border border-slate-200">
+            <Server size={10} className="text-purple-600" />
+            <span className="text-[9px] text-slate-500 font-mono">
               /api/analyze
             </span>
           </div>
           <div className="flex items-center gap-1.5">
             {isAnalyzing ? (
-              <Loader2 size={12} className="text-cyan-400 animate-spin" />
+              <Loader2 size={12} className="text-blue-600 animate-spin" />
             ) : (
               <div
                 className={`w-2 h-2 rounded-full ${
@@ -106,7 +106,7 @@ export default function TelemetryPanel({
                 }`}
               />
             )}
-            <span className="text-[10px] text-gray-500 font-mono">
+            <span className="text-[10px] text-slate-500 font-mono">
               {isAnalyzing ? "PROCESSING" : isRunning ? "ACTIVE" : "STANDBY"}
             </span>
           </div>
@@ -124,7 +124,7 @@ export default function TelemetryPanel({
             animate={{ opacity: 1, y: 0 }}
             key={latestAnalysis.scam_type}
           >
-            <span className="text-[9px] text-gray-500 font-mono uppercase tracking-wider">
+            <span className="text-[9px] text-slate-500 font-mono uppercase tracking-wider">
               Detected Scam Type
             </span>
             <div className="mt-1 inline-block px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-[11px] font-bold font-mono tracking-wide">
@@ -137,8 +137,8 @@ export default function TelemetryPanel({
       {/* Scam Stage Pipeline */}
       <div className="glass-card p-4">
         <div className="flex items-center gap-2 mb-3">
-          <Cpu size={14} className="text-gray-500" />
-          <span className="text-[11px] text-gray-500 font-mono uppercase tracking-wider">
+          <Cpu size={14} className="text-slate-500" />
+          <span className="text-[11px] text-slate-500 font-mono uppercase tracking-wider">
             Scam Stage Classification
           </span>
         </div>
@@ -155,7 +155,7 @@ export default function TelemetryPanel({
                   className={`flex-1 py-2 px-2 rounded-lg text-center text-[9px] font-bold font-mono tracking-wider border transition-all duration-500 ${
                     isActive
                       ? `${cfg.bg} ${cfg.border} ${cfg.color}`
-                      : "bg-white/[0.02] border-white/5 text-gray-600"
+                      : "bg-slate-50 border-slate-200 text-slate-400"
                   } ${isCurrent ? "ring-1 ring-offset-1 ring-offset-transparent" : ""}`}
                   style={
                     isCurrent
@@ -179,7 +179,7 @@ export default function TelemetryPanel({
                   {cfg.label}
                 </motion.div>
                 {idx < stageOrder.length - 1 && (
-                  <span className="text-gray-600 text-[10px]">→</span>
+                  <span className="text-slate-400 text-[10px]">→</span>
                 )}
               </div>
             );
@@ -191,24 +191,24 @@ export default function TelemetryPanel({
       {(latestAnalysis?.explanation || isAnalyzing) && (
         <div className="glass-card p-4">
           <div className="flex items-center gap-2 mb-2">
-            <Brain size={14} className={isAnalyzing ? "text-cyan-400 animate-pulse" : "text-purple-400"} />
-            <span className="text-[11px] text-gray-500 font-mono uppercase tracking-wider">
+            <Brain size={14} className={isAnalyzing ? "text-blue-600 animate-pulse" : "text-purple-600"} />
+            <span className="text-[11px] text-slate-500 font-mono uppercase tracking-wider">
               {isAnalyzing && !latestAnalysis?.explanation ? "AI is reasoning..." : "XAI Reasoning"}
             </span>
             {isAnalyzing && latestAnalysis?.explanation && (
-              <span className="ml-auto text-[9px] text-cyan-400 animate-pulse font-mono tracking-wider">
+              <span className="ml-auto text-[9px] text-blue-600 animate-pulse font-mono tracking-wider">
                 UPDATING...
               </span>
             )}
           </div>
           {isAnalyzing && !latestAnalysis?.explanation ? (
              <div className="flex flex-col gap-2 mt-3 animate-pulse">
-                <div className="h-2 w-full bg-cyan-500/20 rounded" />
-                <div className="h-2 w-3/4 bg-cyan-500/20 rounded" />
-                <div className="h-2 w-1/2 bg-cyan-500/20 rounded" />
+                <div className="h-2 w-full bg-blue-500/20 rounded" />
+                <div className="h-2 w-3/4 bg-blue-500/20 rounded" />
+                <div className="h-2 w-1/2 bg-blue-500/20 rounded" />
              </div>
           ) : (
-            <p className={`text-[12px] text-gray-300 leading-relaxed font-sans mt-2 border-l-2 pl-3 transition-colors ${isAnalyzing ? 'border-cyan-500/30' : 'border-purple-500/30'}`}>
+            <p className={`text-[12px] text-slate-700 leading-relaxed font-sans mt-2 border-l-2 pl-3 transition-colors ${isAnalyzing ? 'border-blue-200' : 'border-purple-300'}`}>
               {latestAnalysis?.explanation}
             </p>
           )}
@@ -218,11 +218,11 @@ export default function TelemetryPanel({
       {/* Detected Keywords Feed */}
       <div className="glass-card p-4 flex-shrink-0">
         <div className="flex items-center gap-2 mb-3">
-          <Zap size={14} className="text-amber-400" />
-          <span className="text-[11px] text-gray-500 font-mono uppercase tracking-wider">
+          <Zap size={14} className="text-amber-600" />
+          <span className="text-[11px] text-slate-500 font-mono uppercase tracking-wider">
             Detected Keywords
           </span>
-          <span className="ml-auto text-[10px] text-gray-600 font-mono">
+          <span className="ml-auto text-[10px] text-slate-400 font-mono">
             {detectedKeywords.length} found
           </span>
         </div>
@@ -241,18 +241,18 @@ export default function TelemetryPanel({
                   className="flex items-center gap-2 text-[10px]"
                 >
                   <span className="text-red-400 font-mono">▸</span>
-                  <span className="text-cyan-300 font-mono font-medium flex-shrink-0">
+                  <span className="text-blue-500 font-mono font-medium flex-shrink-0">
                     &ldquo;{kw.keyword}&rdquo;
                   </span>
-                  <span className="text-gray-600">—</span>
-                  <span className="text-amber-400/80 font-mono truncate">
+                  <span className="text-slate-400">—</span>
+                  <span className="text-amber-600/80 font-mono truncate">
                     {kw.category}
                   </span>
                 </motion.div>
               ))}
           </AnimatePresence>
           {detectedKeywords.length === 0 && (
-            <p className="text-gray-600 text-[10px] font-mono text-center py-2">
+            <p className="text-slate-400 text-[10px] font-mono text-center py-2">
               Awaiting input signal...
             </p>
           )}
@@ -262,20 +262,20 @@ export default function TelemetryPanel({
       {/* AI Reasoning JSON Feed — now showing actual backend response */}
       <div className="glass-card p-4 flex-1 min-h-0">
         <div className="flex items-center gap-2 mb-3">
-          <Activity size={14} className="text-purple-400" />
-          <span className="text-[11px] text-gray-500 font-mono uppercase tracking-wider">
+          <Activity size={14} className="text-purple-600" />
+          <span className="text-[11px] text-slate-500 font-mono uppercase tracking-wider">
             Backend API Response
           </span>
           {isAnalyzing && (
             <div className="ml-auto flex items-center gap-1">
-              <Loader2 size={10} className="text-purple-400 animate-spin" />
-              <span className="text-[9px] text-purple-400 font-mono">
+              <Loader2 size={10} className="text-purple-600 animate-spin" />
+              <span className="text-[9px] text-purple-600 font-mono">
                 ANALYZING
               </span>
             </div>
           )}
         </div>
-        <div className="max-h-[200px] overflow-y-auto rounded-lg bg-black/40 border border-white/5 p-3 font-mono text-[10px] leading-relaxed">
+        <div className="max-h-[200px] overflow-y-auto rounded-lg bg-white/80 border border-slate-200 p-3 font-mono text-[10px] leading-relaxed">
           {latestAnalysis ? (
             <motion.pre
               key={latestAnalysis.analysis_id}
@@ -287,7 +287,7 @@ export default function TelemetryPanel({
               <JsonHighlight data={latestAnalysis} />
             </motion.pre>
           ) : (
-            <pre className="text-gray-600">
+            <pre className="text-slate-400">
               {`{\n  "status": "AWAITING_SIGNAL",\n  "engine": "guardian-ai-v2.1",\n  "endpoint": "/api/analyze",\n  "method": "POST",\n  "ready": true\n}`}
             </pre>
           )}
@@ -305,7 +305,7 @@ export default function TelemetryPanel({
           >
             <div className="flex items-center gap-2 mb-2">
               <ShieldAlert size={14} className="text-red-400" />
-              <span className="text-[11px] text-gray-500 font-mono uppercase tracking-wider">
+              <span className="text-[11px] text-slate-500 font-mono uppercase tracking-wider">
                 Agentic Actions Taken
               </span>
             </div>
@@ -319,7 +319,7 @@ export default function TelemetryPanel({
                   className="flex items-start gap-2 text-[10px]"
                 >
                   <span className="text-green-400 mt-0.5">✓</span>
-                  <span className="text-gray-300 font-mono">{action}</span>
+                  <span className="text-slate-700 font-mono">{action}</span>
                 </motion.div>
               ))}
             </div>

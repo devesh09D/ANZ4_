@@ -362,20 +362,20 @@ export default function Simulator() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* ── Top Header Bar ─────────────────────────────────── */}
-      <header className="relative z-10 border-b border-white/5 bg-[#050a14]/80 backdrop-blur-xl">
+      <header className="relative z-10 border-b border-slate-200 bg-[#050a14]/80 backdrop-blur-xl">
         <div className="max-w-[1600px] mx-auto px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="relative">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-                <ShieldCheck size={22} className="text-white" />
+                <ShieldCheck size={22} className="text-slate-900" />
               </div>
               <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-[#050a14]" />
             </div>
             <div>
               <h1 className="text-base font-bold tracking-tight">
-                <span className="gradient-text-cyan">Agentic AI Guardian</span>
+                <span className="gradient-text-light">Agentic AI Guardian</span>
               </h1>
-              <p className="text-[10px] text-gray-500 font-mono tracking-wider">
+              <p className="text-[10px] text-slate-500 font-mono tracking-wider">
                 DIGITAL ARREST SCAM SIMULATOR v2.1
               </p>
             </div>
@@ -384,7 +384,7 @@ export default function Simulator() {
           {/* ── Mode Toggle + Controls ─────────────────────── */}
           <div className="flex items-center gap-3">
             {/* Mode toggle */}
-            <div className="flex items-center bg-white/5 rounded-lg border border-white/10 p-0.5">
+            <div className="flex items-center bg-slate-100 rounded-lg border border-slate-200 p-0.5">
               <button
                 onClick={() => {
                   if (isRunning) return;
@@ -392,8 +392,8 @@ export default function Simulator() {
                 }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-semibold transition-all ${
                   mode === "manual"
-                    ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30"
-                    : "text-gray-500 hover:text-gray-300"
+                    ? "bg-blue-500/20 text-blue-600 border border-blue-200"
+                    : "text-slate-500 hover:text-slate-700"
                 }`}
               >
                 <Keyboard size={12} />
@@ -406,8 +406,8 @@ export default function Simulator() {
                 }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-semibold transition-all ${
                   mode === "auto"
-                    ? "bg-purple-500/20 text-purple-400 border border-purple-500/30"
-                    : "text-gray-500 hover:text-gray-300"
+                    ? "bg-purple-500/20 text-purple-600 border border-purple-300"
+                    : "text-slate-500 hover:text-slate-700"
                 }`}
               >
                 <Bot size={12} />
@@ -422,7 +422,7 @@ export default function Simulator() {
                   ? "bg-green-500/10 text-green-400 border border-green-500/20"
                   : isComplete
                   ? "bg-red-500/10 text-red-400 border border-red-500/20"
-                  : "bg-gray-500/10 text-gray-400 border border-white/10"
+                  : "bg-gray-500/10 text-slate-500 border border-slate-200"
               }`}
             >
               <div
@@ -451,7 +451,7 @@ export default function Simulator() {
                 {!isRunning && !isPaused ? (
                   <motion.button
                     onClick={startAutoSimulation}
-                    className="flex items-center gap-2 px-5 py-2 text-sm font-semibold rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 transition-all"
+                    className="flex items-center gap-2 px-5 py-2 text-sm font-semibold rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-900 shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 transition-all"
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                   >
@@ -463,7 +463,7 @@ export default function Simulator() {
                     {isRunning && !isPaused && (
                       <motion.button
                         onClick={pauseAutoSimulation}
-                        className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-all"
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl bg-amber-500/10 text-amber-600 border border-amber-500/20 hover:bg-amber-500/20 transition-all"
                         whileTap={{ scale: 0.97 }}
                       >
                         <Pause size={16} />
@@ -489,7 +489,7 @@ export default function Simulator() {
             {(messages.length > 0 || isComplete) && (
               <motion.button
                 onClick={resetSimulation}
-                className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-white/5 text-gray-400 border border-white/10 hover:bg-white/10 transition-all"
+                className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 text-slate-500 border border-slate-200 hover:bg-white/10 transition-all"
                 whileTap={{ scale: 0.97 }}
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -508,8 +508,8 @@ export default function Simulator() {
           {/* LEFT PANEL: Phone Simulator */}
           <div className="flex flex-col items-center">
             <div className="mb-3 flex items-center gap-2">
-              <Zap size={14} className="text-cyan-400" />
-              <h3 className="text-xs font-mono text-gray-500 uppercase tracking-widest">
+              <Zap size={14} className="text-blue-600" />
+              <h3 className="text-xs font-mono text-slate-500 uppercase tracking-widest">
                 User Device Simulator
               </h3>
             </div>
@@ -542,15 +542,15 @@ export default function Simulator() {
       </main>
 
       {/* ── Footer ─────────────────────────────────────────── */}
-      <footer className="border-t border-white/5 bg-[#050a14]/60 backdrop-blur-md">
+      <footer className="border-t border-slate-200 bg-[#050a14]/60 backdrop-blur-md">
         <div className="max-w-[1600px] mx-auto px-6 py-3 flex items-center justify-between">
-          <p className="text-[10px] text-gray-600 font-mono">
+          <p className="text-[10px] text-slate-400 font-mono">
             {mode === "manual"
               ? "Manual Mode — Type scammer dialogue to test AI detection in real-time"
               : "Auto Demo — Pre-recorded scam transcript plays through the backend analyzer"}
           </p>
           <div className="flex items-center gap-4">
-            <span className="text-[10px] text-gray-600 font-mono">
+            <span className="text-[10px] text-slate-400 font-mono">
               Backend: /api/analyze • Next.js + Framer Motion
             </span>
           </div>
