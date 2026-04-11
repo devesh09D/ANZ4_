@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
-// AI Guardian — Threat Analysis Engine (Ollama Integration)
-// Connects to local Ollama instance (e.g. llama3) for real AI analysis
+// AI Guardian — Threat Analysis Engine (Hybrid Architecture)
+// LLM handles classification, Deterministic code handles scoring
 // ─────────────────────────────────────────────────────────────
 
 export interface KeywordMatch {
@@ -40,7 +40,6 @@ let analysisCounter = 0;
 let conversationHistory: { speaker: string; text: string }[] = [];
 
 // ── Cumulative Signal Accumulator ─────────────────────────────
-// Tracks which scam signals have been detected across the ENTIRE conversation
 const signalAccumulator = {
   authority_impersonation: false,
   financial_pressure: false,
@@ -65,6 +64,79 @@ function getSignalSummary(): string {
   return active.length > 0 ? active.join(", ") : "None yet";
 }
 
+// ── Deterministic Scoring Engine ──────────────────────────────
+// The LLM classifies. This code scores. No more guessing numbers.
+const SIGNAL_SCORES: Record<string, number> = {
+  authority_impersonation: 8,
+  legal_intimidation: 10,
+  isolation_tactics: 12,
+  emotional_manipulation: 7,
+  financial_pressure: 18,
+};
+
+function calculateDelta(
+  nlp: NlpSignals,
+  userSentiment: "confused" | "compliant" | "resistant" | "neutral",
+  speaker: "caller" | "user"
+): { delta: number; reason: string } {
+
+  // User messages
+  if (speaker === "user") {
+    if (userSentiment === "compliant") {
+      signalAccumulator.user_compliance = true;
+      return { delta: 10, reason: "User is showing signs of compliance/fear — the scam is working" };
+    }
+    if (userSentiment === "resistant") {
+      return { delta: 0, reason: "User is resisting the scam — threat does not increase" };
+    }
+    // confused or neutral
+    return { delta: 0, reason: "User is asking questions or confused — scam has not progressed" };
+  }
+
+  // Caller messages — score based on which NEW signals are present
+  let totalDelta = 0;
+  const reasons: string[] = [];
+  const newSignals: string[] = [];
+
+  const signals: [string, boolean, string][] = [
+    ["authority_impersonation", nlp.authority_impersonation, "Impersonating authority"],
+    ["legal_intimidation", nlp.legal_intimidation, "Legal threats/intimidation"],
+    ["isolation_tactics", nlp.isolation_tactics, "Isolation tactics (don't tell anyone)"],
+    ["emotional_manipulation", nlp.emotional_manipulation, "Emotional pressure/urgency"],
+    ["financial_pressure", nlp.financial_pressure, "Financial pressure (asking for money/OTP)"],
+  ];
+
+  for (const [key, active, label] of signals) {
+    if (active) {
+      const score = SIGNAL_SCORES[key] || 5;
+      const alreadySeen = signalAccumulator[key as keyof typeof signalAccumulator];
+
+      if (!alreadySeen) {
+        // First time seeing this signal — full score
+        totalDelta += score;
+        newSignals.push(label);
+        reasons.push(`+${score} for NEW signal: ${label}`);
+      } else {
+        // Signal was seen before — reduced score for reinforcement
+        const reinforceScore = Math.round(score * 0.4);
+        totalDelta += reinforceScore;
+        reasons.push(`+${reinforceScore} for reinforcing: ${label}`);
+      }
+    }
+  }
+
+  // Cap per-message delta at 20
+  totalDelta = Math.min(20, totalDelta);
+
+  if (totalDelta === 0) {
+    return { delta: 0, reason: "Caller's message did not contain clear scam indicators" };
+  }
+
+  const reasonStr = reasons.join(". ") + `. Threat Index increased by ${totalDelta} points.`;
+  return { delta: totalDelta, reason: reasonStr };
+}
+
+
 export async function analyzeTranscript(
   text: string,
   speaker: "caller" | "user",
@@ -73,54 +145,43 @@ export async function analyzeTranscript(
   analysisCounter++;
   const scanId = `SCAN-${String(analysisCounter).padStart(4, "0")}`;
 
-  const signalCount = getActiveSignalCount();
   const signalSummary = getSignalSummary();
+  const signalCount = getActiveSignalCount();
 
-  const systemPrompt = `You are the AI Guardian Threat Analysis Engine inside a banking app.
-Your job is to analyze real-time phone call transcripts and detect if the user is being scammed (e.g., Digital Arrest, Lottery Scam, Tech Support Scam, OTP Fraud, etc.).
+  // ── Simplified LLM prompt: classify only, no numbers ──────
+  const systemPrompt = `You are the AI Guardian analyzing phone call transcripts for scam detection.
 
-CRITICAL SOCIAL INTELLIGENCE RULES:
+Your job is to CLASSIFY the message. Do NOT calculate threat scores — the scoring engine handles that.
 
-The threat index should ONLY increase when the SCAM IS PROGRESSING. You must understand the psychology:
-
-1. CALLER says something threatening/manipulative → INCREASE threat_delta based on severity:
-   - Claiming to be police/CBI/officer/federal authority → 5-10 (authority_impersonation) — suspicious but could be legit at first
-   - "You have a warrant" / "legal action" / "linked to crime" → 8-12 (legal_intimidation)
-   - "Don't tell anyone" / "This is confidential" / "Don't contact a lawyer" → 10-15 (isolation_tactics) — this is a RED FLAG
-   - "Transfer money" / "secure your funds" / "verification payment" → 15-20 (financial_pressure) — this is the KILL SHOT of a scam
-   - "Act now or else" / "immediately" / pressure language → 5-10 (emotional_manipulation)
-   - When MULTIPLE signals appear in the same message, use the HIGHEST delta, not the average.
-
-2. USER shows CONFUSION or DENIAL (e.g., "I don't understand", "I haven't done anything", "What is this about?") → threat_delta = 0. The scam has NOT progressed.
-
-3. USER shows FEAR or COMPLIANCE (e.g., "I am getting nervous", "OK I will send the OTP", "Please don't arrest me", "What should I do sir?") → INCREASE threat_delta (8-15). The scam IS working.
-
-4. USER shows RESISTANCE (e.g., "This sounds like a scam", "I'm going to hang up") → threat_delta = 0.
-
-IMPORTANT PACING: The threat should build GRADUALLY over a conversation. A single caller message should NOT jump the threat by more than 15 unless it explicitly demands money or OTP. Early messages (introductions, vague threats) should be 5-10. Only later, more explicit messages should be 10-20.
-
-Analyze the latest message and return ONLY a JSON response:
+Return ONLY a JSON response:
 {
-  "threat_delta": number, // 0 to 20. Follow the delta ranges above precisely.
+  "user_sentiment": "confused" | "compliant" | "resistant" | "neutral",
+  // "confused" = user asking questions, doesn't understand ("What is this about?", "I haven't done anything")
+  // "compliant" = user showing fear/agreeing ("I'm nervous", "OK I'll send it", "What should I do sir?", "I'm not sure...")
+  // "resistant" = user pushing back ("This is a scam", "I'll hang up")
+  // "neutral" = normal conversation, greetings, acknowledgments
+
   "extracted_keywords": [ { "term": "string", "category": "string", "weight": number } ],
+
   "nlp_signals": {
     "urgency_level": "LOW" | "ELEVATED" | "CRITICAL",
-    "authority_impersonation": boolean,
-    "financial_pressure": boolean,
-    "isolation_tactics": boolean,
-    "legal_intimidation": boolean,
-    "emotional_manipulation": boolean
+    "authority_impersonation": boolean, // Is caller pretending to be police/officer/authority?
+    "financial_pressure": boolean, // Is caller asking for money, OTP, transfers?
+    "isolation_tactics": boolean, // Is caller saying don't tell anyone, don't call lawyer?
+    "legal_intimidation": boolean, // Is caller threatening arrest, warrant, legal action?
+    "emotional_manipulation": boolean // Is caller creating panic, urgency, or fear?
   },
-  "scam_type": "string",
-  "explanation": "string" // MUST state the delta, what the speaker said, and WHY.
+
+  "scam_type": "string", // e.g. "Digital Arrest", "Lottery Scam", "No Threat Detected"
+  "explanation": "string" // Brief explanation of what was detected in this message
 }
 
-IMPORTANT:
-- Output strictly valid JSON only. No markdown.
-- If the USER is confused or asking questions, threat_delta MUST be 0.
-- Keep deltas proportional. Early = low. Late escalations = high.`;
+Rules:
+- Output strictly valid JSON. No markdown.
+- Set nlp_signals booleans to true ONLY if THIS specific message contains that signal.
+- For user_sentiment: "confused" and "neutral" are NOT compliance. Only use "compliant" if the user is actively scared or agreeing to do what the caller says.`;
 
-  // Add to history and keep last 12 messages for context
+  // Add to history
   conversationHistory.push({ speaker, text });
   if (conversationHistory.length > 12) {
     conversationHistory.shift();
@@ -130,14 +191,13 @@ IMPORTANT:
     .map((msg) => `${msg.speaker.toUpperCase()}: "${msg.text}"`)
     .join("\n");
 
-  const userMessage = `CONVERSATION CONTEXT:
+  const userMessage = `CONVERSATION:
 ${historyString}
 
-ACCUMULATED SCAM SIGNALS SO FAR: ${signalSummary} (${signalCount}/6 signals triggered)
-Previous Threat Index: ${previousThreat}%
+SIGNALS DETECTED SO FAR: ${signalSummary} (${signalCount}/6)
+Speaker of latest message: ${speaker.toUpperCase()}
 
-Target: Analyze the LATEST message only.
-Respond with JSON:`;
+Classify the LATEST message. Respond with JSON:`;
 
   try {
     const response = await fetch("http://127.0.0.1:11434/api/chat", {
@@ -164,33 +224,28 @@ Respond with JSON:`;
     const data = await response.json();
     const llmResult = JSON.parse(data.message.content);
 
-    // ── Update the Signal Accumulator ──────────────────────────
-    const nlp = llmResult.nlp_signals;
-    if (nlp) {
-      if (nlp.authority_impersonation) signalAccumulator.authority_impersonation = true;
-      if (nlp.financial_pressure) signalAccumulator.financial_pressure = true;
-      if (nlp.isolation_tactics) signalAccumulator.isolation_tactics = true;
-      if (nlp.legal_intimidation) signalAccumulator.legal_intimidation = true;
-      if (nlp.emotional_manipulation) signalAccumulator.emotional_manipulation = true;
-    }
+    const nlp: NlpSignals = llmResult.nlp_signals || {
+      urgency_level: "LOW",
+      authority_impersonation: false,
+      financial_pressure: false,
+      isolation_tactics: false,
+      legal_intimidation: false,
+      emotional_manipulation: false
+    };
 
-    // ── Signal Boost: amplify delta based on accumulated signals ──
-    let llmDelta = Math.min(20, Math.max(0, llmResult.threat_delta || 0));
-    const currentSignals = getActiveSignalCount();
+    const userSentiment = llmResult.user_sentiment || "neutral";
 
-    // Signal boost only kicks in at 4+ stacked signals with gentle curve
-    if (llmDelta > 0 && currentSignals >= 4) {
-      const boostMultiplier = 1 + (currentSignals - 3) * 0.2; // 4 signals = 1.2x, 5 = 1.4x, 6 = 1.6x
-      llmDelta = Math.min(25, Math.round(llmDelta * boostMultiplier));
-    }
+    // ── Deterministic scoring — LLM never touches these numbers ──
+    const { delta: finalDelta, reason } = calculateDelta(nlp, userSentiment, speaker);
 
-    const finalDelta = llmDelta;
+    // Update the signal accumulator permanently
+    if (nlp.authority_impersonation) signalAccumulator.authority_impersonation = true;
+    if (nlp.financial_pressure) signalAccumulator.financial_pressure = true;
+    if (nlp.isolation_tactics) signalAccumulator.isolation_tactics = true;
+    if (nlp.legal_intimidation) signalAccumulator.legal_intimidation = true;
+    if (nlp.emotional_manipulation) signalAccumulator.emotional_manipulation = true;
+
     const cumulativeThreat = Math.min(100, previousThreat + finalDelta);
-
-    // Track user compliance signal
-    if (speaker === "user" && finalDelta > 0) {
-      signalAccumulator.user_compliance = true;
-    }
 
     // Determine stage
     let stage: "INITIATION" | "MANIPULATION" | "COMPLIANCE";
@@ -202,7 +257,7 @@ Respond with JSON:`;
       stage = "COMPLIANCE";
     }
 
-    // Determine recommended actions based on cumulative threat
+    // Determine recommended actions
     const actions: string[] = [];
     if (cumulativeThreat >= 50 && previousThreat < 50) {
       actions.push("DEPLOY_WARNING_BANNER");
@@ -219,6 +274,9 @@ Respond with JSON:`;
       actions.push("SPEAK_TTS_WARNING");
     }
 
+    // Build explanation combining LLM reasoning + deterministic scoring
+    const explanation = `${reason} ${llmResult.explanation || ""}`.trim();
+
     return {
       analysis_id: scanId,
       timestamp: new Date().toISOString(),
@@ -231,23 +289,15 @@ Respond with JSON:`;
         confidence: 0.95
       },
       extracted_keywords: llmResult.extracted_keywords || [],
-      nlp_signals: llmResult.nlp_signals || {
-        urgency_level: "LOW",
-        authority_impersonation: false,
-        financial_pressure: false,
-        isolation_tactics: false,
-        legal_intimidation: false,
-        emotional_manipulation: false
-      },
+      nlp_signals: nlp,
       recommended_actions: actions,
       scam_type: llmResult.scam_type || "Unknown",
-      explanation: llmResult.explanation || "No reasoning provided."
+      explanation
     };
 
   } catch (error) {
     console.error("Failed to run Ollama analysis:", error);
 
-    // Provide a fallback response if Ollama is down to avoid crashing the app
     return {
       analysis_id: scanId,
       timestamp: new Date().toISOString(),
@@ -281,7 +331,6 @@ Respond with JSON:`;
 export function resetAnalyzer() {
   analysisCounter = 0;
   conversationHistory = [];
-  // Reset signal accumulator
   signalAccumulator.authority_impersonation = false;
   signalAccumulator.financial_pressure = false;
   signalAccumulator.isolation_tactics = false;
