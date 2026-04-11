@@ -37,6 +37,7 @@ export interface AnalysisResult {
 }
 
 let analysisCounter = 0;
+let conversationHistory: { speaker: string; text: string }[] = [];
 
 export async function analyzeTranscript(
   text: string,
@@ -62,7 +63,7 @@ Analyze the latest message and return ONLY a JSON response matching this schema:
     "emotional_manipulation": boolean
   },
   "scam_type": "string", // e.g. "Lottery Scam", "Digital Arrest", "No Threat Detected"
-  "explanation": "string" // 1-2 sentences explaining WHY you assigned this threat delta and scam type.
+  "explanation": "string" // MUST explicitly state how much you increased the threat index by and WHY. Example: "Because the caller demanded an OTP and used a physical threat, the Threat Index was increased by 25 points."
 }
 
 IMPORTANT:
@@ -70,7 +71,17 @@ IMPORTANT:
 - Do not output any markdown formatting, only the JSON block.
 - Threat delta should be aggressive (e.g. 15-25) if clear scam language is used (like "non-bailable warrant" or "won a prize").`;
 
-  const userMessage = `Speaker: ${speaker.toUpperCase()}\nMessage: "${text}"\nPrevious Threat Index: ${previousThreat}\nRespond with JSON:`;
+  // Add to history and keep last 8 messages for context
+  conversationHistory.push({ speaker, text });
+  if (conversationHistory.length > 8) {
+    conversationHistory.shift();
+  }
+
+  const historyString = conversationHistory
+    .map((msg) => `${msg.speaker.toUpperCase()}: "${msg.text}"`)
+    .join("\n");
+
+  const userMessage = `Recent Conversation History:\n${historyString}\n\nTarget to Analyze: The latest message.\nPrevious Threat Index: ${previousThreat}\nRespond with JSON:`;
 
   try {
     const response = await fetch("http://127.0.0.1:11434/api/chat", {
@@ -191,4 +202,5 @@ IMPORTANT:
  */
 export function resetAnalyzer() {
   analysisCounter = 0;
+  conversationHistory = [];
 }
