@@ -50,10 +50,24 @@ export async function analyzeTranscript(
   const systemPrompt = `You are the AI Guardian Threat Analysis Engine inside a banking app.
 Your job is to analyze real-time phone call transcripts and detect if the user is being scammed (e.g., Digital Arrest, Lottery Scam, Tech Support Scam, OTP Fraud, etc.).
 
+CRITICAL SOCIAL INTELLIGENCE RULES — READ CAREFULLY:
+
+The threat index should ONLY increase when the SCAM IS PROGRESSING. You must understand the psychology:
+
+1. CALLER says something threatening/manipulative (e.g., "you have a warrant", "send money now") → INCREASE threat_delta (10-25 depending on severity).
+
+2. USER shows CONFUSION or DENIAL (e.g., "I don't understand", "I haven't done anything", "What is this about?", "Okay… what is this about?") → threat_delta = 0. This means the user is NOT yet manipulated. The scam has NOT progressed. Do NOT increase.
+
+3. USER shows FEAR or COMPLIANCE (e.g., "I am getting nervous", "OK I will send the OTP", "Please don't arrest me", "What should I do sir?") → INCREASE threat_delta (10-20). This means the scam IS working — the user is falling for it.
+
+4. USER shows RESISTANCE (e.g., "This sounds like a scam", "I'm going to hang up", "I'll call the police myself") → threat_delta = 0. The user is fighting back.
+
+In short: Only the CALLER's scam tactics and the USER's SURRENDER should raise the threat. User confusion, questions, or denial should NEVER raise it.
+
 Analyze the latest message and return ONLY a JSON response matching this schema:
 {
-  "threat_delta": number, // Amount to increase the threat index (0 to 25). Increase if the caller uses threats/scams, OR if the USER shows signs of fear, nervousness, or compliance (e.g., "I am nervous", "I'll give the OTP"). User fear = scam success = HIGH Threat!
-  "extracted_keywords": [ { "term": "string", "category": "string", "weight": number } ], // e.g. "lottery", "OTP", "CBI", "transfer money", "nervous"
+  "threat_delta": number, // 0 to 25. Follow the 4 rules above strictly.
+  "extracted_keywords": [ { "term": "string", "category": "string", "weight": number } ],
   "nlp_signals": {
     "urgency_level": "LOW" | "ELEVATED" | "CRITICAL",
     "authority_impersonation": boolean,
@@ -63,13 +77,14 @@ Analyze the latest message and return ONLY a JSON response matching this schema:
     "emotional_manipulation": boolean
   },
   "scam_type": "string", // e.g. "Lottery Scam", "Digital Arrest", "No Threat Detected"
-  "explanation": "string" // MUST explicitly state how much you increased the threat index by and WHY. Example: "Because the caller demanded an OTP and used a physical threat, the Threat Index was increased by 25 points."
+  "explanation": "string" // MUST state exactly what the speaker said, whether threat increased or stayed flat, by how many points, and WHY based on the 4 rules above.
 }
 
 IMPORTANT:
 - You must output strictly valid JSON.
 - Do not output any markdown formatting, only the JSON block.
-- Threat delta should be aggressive (e.g. 15-25) if clear scam language is used (like "non-bailable warrant" or "won a prize").`;
+- Threat delta should be aggressive (15-25) ONLY for clear caller scam tactics (like "non-bailable warrant", "won a prize", "transfer money immediately").
+- If the USER is simply confused or asking questions, threat_delta MUST be 0.`;
 
   // Add to history and keep last 8 messages for context
   conversationHistory.push({ speaker, text });
