@@ -56,6 +56,15 @@ export default function PhoneSimulator({
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<any>(null);
 
+  const activeSpeakerRef = useRef(activeSpeaker);
+  useEffect(() => { activeSpeakerRef.current = activeSpeaker; }, [activeSpeaker]);
+
+  const onSendMessageRef = useRef(onSendMessage);
+  useEffect(() => { onSendMessageRef.current = onSendMessage; }, [onSendMessage]);
+
+  const isListeningRef = useRef(isListening);
+  useEffect(() => { isListeningRef.current = isListening; }, [isListening]);
+
   useEffect(() => {
     if (typeof window !== "undefined") {
       const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -66,14 +75,33 @@ export default function PhoneSimulator({
         
         recognition.onresult = (event: any) => {
           let currentTranscript = "";
-          for (let i = 0; i < event.results.length; i++) {
-             currentTranscript += event.results[i][0].transcript;
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+             const result = event.results[i];
+             if (result.isFinal) {
+                const finalStr = result[0].transcript.trim();
+                if (finalStr) {
+                   onSendMessageRef.current(finalStr, activeSpeakerRef.current);
+                }
+             } else {
+                currentTranscript += result[0].transcript;
+             }
           }
           setInputText(currentTranscript);
         };
         
-        recognition.onerror = () => setIsListening(false);
-        recognition.onend = () => setIsListening(false);
+        recognition.onerror = (e: any) => {
+           if (e.error !== 'no-speech') {
+              setIsListening(false);
+           }
+        };
+        
+        recognition.onend = () => {
+          if (isListeningRef.current) {
+            try { recognition.start(); } catch (e) {}
+          } else {
+            setIsListening(false);
+          }
+        };
         
         recognitionRef.current = recognition;
       }
@@ -82,13 +110,13 @@ export default function PhoneSimulator({
 
   const toggleListening = () => {
     if (isListening) {
-      recognitionRef.current?.stop();
       setIsListening(false);
+      recognitionRef.current?.stop();
     } else {
       setInputText("");
+      setIsListening(true);
       try {
         recognitionRef.current?.start();
-        setIsListening(true);
       } catch (e) {
         console.error(e);
       }
